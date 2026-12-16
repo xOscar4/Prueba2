@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:traslado_autos/app.dart';
 import 'package:traslado_autos/features/frenazos/domain/usecases/registrar_frenazo.dart';
+import 'package:traslado_autos/features/sensor/data/datasources/simulador_datasource.dart';
 import 'package:traslado_autos/features/sensor/domain/entities/frenazo.dart';
 import 'package:traslado_autos/features/sensor/domain/entities/lectura_sensor.dart';
 import 'package:traslado_autos/features/sensor/domain/services/detector_frenazos.dart';
@@ -15,6 +16,7 @@ LecturaSensor _l(double v, DateTime t) =>
     LecturaSensor(valor: v, fuente: FuenteSensor.real, instante: t);
 
 void main() {
+  _simuladorConDeslizadorAlto();
   group('Detección de frenazos', () {
     testWidgets(
       'Esc 1: Lectura del sensor (se actualiza e indica real o simulada)',
@@ -164,4 +166,29 @@ void main() {
       expect(f, isNull);
     });
   });
+}
+
+void _simuladorConDeslizadorAlto() {
+  test(
+    'Simular frenazo se reconoce aunque el deslizador esté sobre el umbral',
+    () {
+      var ahora = DateTime(2026, 12, 16, 10);
+      final sim = SimuladorDataSource(reloj: () => ahora)..lecturaManual = 12;
+      final detector = DetectorFrenazos();
+      final frenazos = <Frenazo>[];
+      void avanzar(int pasos) {
+        for (var i = 0; i < pasos; i++) {
+          ahora = ahora.add(const Duration(milliseconds: 50));
+          final f = detector.procesar(sim.lecturaActual());
+          if (f != null) frenazos.add(f);
+        }
+      }
+
+      avanzar(60); // 3 s con el deslizador en 12: lectura sostenida, no frenazo
+      expect(frenazos, isEmpty);
+      sim.simularFrenazo();
+      avanzar(20);
+      expect(frenazos.length, 1);
+    },
+  );
 }

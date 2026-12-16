@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import '../../../chat/domain/entities/mensaje.dart';
 import '../../../chat/domain/repositories/chat_repository.dart';
 import '../../../sensor/domain/entities/frenazo.dart';
+import '../../../ubicacion/domain/entities/posicion.dart';
 import '../../../ubicacion/domain/repositories/ubicacion_repository.dart';
 import '../repositories/eventos_repository.dart';
 
@@ -22,22 +25,37 @@ class RegistrarFrenazo {
   final ChatRepository _chat;
   final Duration ventana;
 
+  /// Ningún paso puede quedarse esperando para siempre: si uno se cuelga, los
+  /// frenazos siguientes quedarían bloqueados detrás de él.
+  static const _limitePosicion = Duration(seconds: 3);
+  static const _limiteRed = Duration(seconds: 10);
+
   static const textoAlerta =
       'Alerta: conducción brusca. Se detectaron dos frenazos en menos de un minuto.';
 
   Future<ResultadoFrenazo> call(Frenazo frenazo) async {
-    final anterior = await _eventos.ultimoFrenazo();
-    // Posición inmediata (la última enviada); si no hay, se pide al GPS.
-    final posicion =
-        await _ubicacion.ultimaConocida() ?? await _ubicacion.posicionActual();
-    await _eventos.guardarFrenazo(frenazo, posicion);
+    final anterior = await _eventos.ultimoFrenazo().timeout(_limiteRed);
+    final posicion = await _posicion();
+    await _eventos.guardarFrenazo(frenazo, posicion).timeout(_limiteRed);
 
     final esBrusca =
         anterior != null && frenazo.instante.difference(anterior) < ventana;
     if (!esBrusca) return ResultadoFrenazo.aislado;
 
-    await _eventos.guardarConduccionBrusca(frenazo, posicion);
-    await _chat.enviar(AutorMensaje.sistema, textoAlerta);
+    await _eventos
+        .guardarConduccionBrusca(frenazo, posicion)
+        .timeout(_limiteRed);
+    await _chat.enviar(AutorMensaje.sistema, textoAlerta).timeout(_limiteRed);
     return ResultadoFrenazo.conduccionBrusca;
+  }
+
+  /// Posición inmediata (la última enviada); si no hay, se pide al GPS.
+  Future<Posicion?> _posicion() async {
+    try {
+      return await _ubicacion.ultimaConocida().timeout(_limitePosicion) ??
+          await _ubicacion.posicionActual().timeout(_limitePosicion);
+    } catch (_) {
+      return null;
+    }
   }
 }
