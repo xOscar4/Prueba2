@@ -3,6 +3,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/animacion.dart';
 import '../../chat/domain/entities/mensaje.dart';
 import '../../chat/presentation/chat_screen.dart';
 import '../../ruta/domain/entities/ruta_estimada.dart';
@@ -199,7 +200,13 @@ class _AvisoConduccionBrusca extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(16, 10, 4, 10),
         child: Row(
           children: [
-            const Icon(Icons.warning_amber, color: Colors.white, size: 32),
+            Container(
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                shape: BoxShape.circle,
+              ),
+              child: const Animacion('alerta', alto: 44),
+            ),
             const SizedBox(width: 12),
             Expanded(
               child: Text(
@@ -236,10 +243,7 @@ class _TarjetaLlegada extends StatelessWidget {
       case EstadoLlegada.cargando:
         contenido = const Row(
           children: [
-            SizedBox.square(
-              dimension: 18,
-              child: CircularProgressIndicator(strokeWidth: 2),
-            ),
+            Animacion('ruta', alto: 44),
             SizedBox(width: 12),
             Text('Calculando la ruta…'),
           ],
@@ -277,25 +281,19 @@ class _TarjetaLlegada extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              children: [
-                const Icon(Icons.timer_outlined),
-                const SizedBox(width: 8),
-                const Expanded(
-                  child: Text(
-                    'Llegada al punto de entrega',
-                    style: TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                ),
-                TextButton.icon(
-                  onPressed: c.estadoLlegada == EstadoLlegada.cargando
-                      ? null
-                      : c.actualizarLlegada,
-                  icon: const Icon(Icons.refresh),
-                  label: const Text('Actualizar'),
-                ),
-              ],
+            EncabezadoTarjeta(
+              icono: Icons.timer_outlined,
+              titulo: 'Llegada al punto de entrega',
+              color: AppColors.naranja,
+              accion: TextButton.icon(
+                onPressed: c.estadoLlegada == EstadoLlegada.cargando
+                    ? null
+                    : c.actualizarLlegada,
+                icon: const Icon(Icons.refresh),
+                label: const Text('Actualizar'),
+              ),
             ),
+            const SizedBox(height: 8),
             contenido,
           ],
         ),
@@ -323,10 +321,17 @@ class _Dato extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(titulo, style: const TextStyle(color: Colors.black54)),
+        Text(
+          titulo,
+          style: const TextStyle(color: AppColors.textoSuave, fontSize: 13),
+        ),
         Text(
           valor,
-          style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+          style: const TextStyle(
+            fontSize: 28,
+            fontWeight: FontWeight.w800,
+            color: AppColors.azul,
+          ),
         ),
       ],
     );

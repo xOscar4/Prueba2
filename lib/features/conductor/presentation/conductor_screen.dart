@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/animacion.dart';
 import '../../chat/domain/entities/mensaje.dart';
 import '../../chat/presentation/chat_screen.dart';
 import '../../frenazos/domain/usecases/registrar_frenazo.dart';
@@ -69,7 +70,7 @@ class _ConductorScreenState extends State<ConductorScreen> {
       body: ListenableBuilder(
         listenable: _c,
         builder: (context, _) => ListView(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(18),
           children: [
             _TarjetaSensor(lecturas: _c.lecturas),
             const SizedBox(height: 12),
@@ -101,7 +102,7 @@ class _TarjetaSensor extends StatelessWidget {
   Widget build(BuildContext context) {
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(18),
         child: StreamBuilder<LecturaSensor>(
           stream: lecturas,
           builder: (context, snap) {
@@ -110,46 +111,56 @@ class _TarjetaSensor extends StatelessWidget {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  children: [
-                    const Icon(Icons.speed),
-                    const SizedBox(width: 8),
-                    const Expanded(
-                      child: Text(
-                        'Acelerómetro',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
+                EncabezadoTarjeta(
+                  icono: Icons.speed,
+                  titulo: 'Acelerómetro',
+                  accion: lectura == null
+                      ? null
+                      : Chip(
+                          key: const Key('indicador_fuente'),
+                          avatar: Icon(
+                            simulada ? Icons.science : Icons.sensors,
+                            color: Colors.white,
+                            size: 18,
+                          ),
+                          side: BorderSide.none,
+                          shape: const StadiumBorder(),
+                          backgroundColor: simulada
+                              ? AppColors.naranja
+                              : AppColors.verde,
+                          labelStyle: const TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
+                          ),
+                          label: Text(
+                            simulada ? 'Lectura simulada' : 'Lectura real',
+                          ),
                         ),
-                      ),
-                    ),
-                    if (lectura != null)
-                      Chip(
-                        key: const Key('indicador_fuente'),
-                        backgroundColor: simulada
-                            ? AppColors.naranja
-                            : AppColors.verde,
-                        labelStyle: const TextStyle(
-                          color: Colors.white,
-                          fontWeight: FontWeight.bold,
-                        ),
-                        label: Text(
-                          simulada ? 'Lectura simulada' : 'Lectura real',
-                        ),
-                      ),
-                  ],
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 12),
                 Text(
                   lectura == null
                       ? 'Esperando lecturas…'
                       : '${lectura.valor.toStringAsFixed(2)} m/s²',
                   key: const Key('valor_lectura'),
                   style: const TextStyle(
-                    fontSize: 40,
+                    fontSize: 44,
                     fontWeight: FontWeight.w300,
+                    color: AppColors.azul,
                   ),
                 ),
+                if (lectura != null) ...[
+                  const SizedBox(height: 8),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
+                    child: LinearProgressIndicator(
+                      value: (lectura.valor / 15).clamp(0.0, 1.0),
+                      minHeight: 8,
+                      backgroundColor: AppColors.borde,
+                      color: simulada ? AppColors.naranja : AppColors.verde,
+                    ),
+                  ),
+                ],
                 if (snap.hasError)
                   const Text(
                     'No se pudo leer el acelerómetro de este teléfono.',
@@ -182,10 +193,16 @@ class _TarjetaUbicacion extends StatelessWidget {
       case null:
         contenido = const Text('Solicitando permiso de ubicación…');
       case EstadoPermisoUbicacion.denegado:
-        contenido = const Text(
-          mensajePermisoNegado,
-          key: Key('mensaje_permiso_negado'),
-          style: TextStyle(color: AppColors.rojo),
+        contenido = const Column(
+          children: [
+            Animacion('ubicacion', alto: 110),
+            SizedBox(height: 8),
+            Text(
+              mensajePermisoNegado,
+              key: Key('mensaje_permiso_negado'),
+              style: TextStyle(color: AppColors.rojo, height: 1.4),
+            ),
+          ],
         );
       case EstadoPermisoUbicacion.servicioDesactivado:
         contenido = const Text(
@@ -221,19 +238,14 @@ class _TarjetaUbicacion extends StatelessWidget {
     }
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(18),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Row(
-              children: [
-                Icon(Icons.location_on),
-                SizedBox(width: 8),
-                Text(
-                  'Ubicación',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                ),
-              ],
+            const EncabezadoTarjeta(
+              icono: Icons.location_on,
+              titulo: 'Ubicación',
+              color: AppColors.verde,
             ),
             const SizedBox(height: 8),
             contenido,
@@ -266,19 +278,14 @@ class _TarjetaFrenazo extends StatelessWidget {
     }
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(18),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Row(
-              children: [
-                Icon(Icons.car_crash),
-                SizedBox(width: 8),
-                Text(
-                  'Último frenazo',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                ),
-              ],
+            const EncabezadoTarjeta(
+              icono: Icons.car_crash,
+              titulo: 'Último frenazo',
+              color: AppColors.rojo,
             ),
             const SizedBox(height: 8),
             Text(texto, key: const Key('ultimo_frenazo')),

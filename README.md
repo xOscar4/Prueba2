@@ -62,3 +62,7 @@ Las claves no están en el repositorio. Crea el archivo `dart_defines.json`:
 flutter test
 flutter build apk --release --dart-define-from-file=dart_defines.json
 ```
+
+## Animaciones
+
+Las animaciones Lottie de `assets/animaciones/` provienen de LottieFiles (biblioteca pública gratuita) y son solo decorativas: inicio, permiso de ubicación negado, carga de la ruta, aviso de conducción brusca y chat vacío. En las pruebas automáticas se reemplazan por un espacio vacío (`core/widgets/animacion.dart`).

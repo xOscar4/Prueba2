@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/animacion.dart';
 import '../domain/entities/mensaje.dart';
 import '../domain/usecases/enviar_mensaje.dart';
 import '../domain/usecases/escuchar_mensajes.dart';
@@ -73,7 +74,19 @@ class _ChatScreenState extends State<ChatScreen> {
                   return const Center(child: CircularProgressIndicator());
                 }
                 if (lista.isEmpty) {
-                  return const Center(child: Text('Todavía no hay mensajes.'));
+                  return const Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Animacion('chat', alto: 160),
+                        SizedBox(height: 8),
+                        Text(
+                          'Todavía no hay mensajes.',
+                          style: TextStyle(color: AppColors.textoSuave),
+                        ),
+                      ],
+                    ),
+                  );
                 }
                 // reverse: el más reciente queda abajo y visible.
                 return ListView.builder(
@@ -103,7 +116,6 @@ class _ChatScreenState extends State<ChatScreen> {
                       onSubmitted: (_) => _enviar(),
                       decoration: const InputDecoration(
                         hintText: 'Escribe un mensaje',
-                        border: OutlineInputBorder(),
                         isDense: true,
                       ),
                     ),
@@ -141,7 +153,7 @@ class _Burbuja extends StatelessWidget {
         constraints: const BoxConstraints(maxWidth: 280),
         decoration: BoxDecoration(
           color: propio ? AppColors.azul : const Color(0xFFE8ECF1),
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(18),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

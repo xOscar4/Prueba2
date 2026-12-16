@@ -21,3 +21,12 @@
 | Tiempo estimado de llegada | Esc 2: Falla de la API | Activé el modo avión y presioné Actualizar. La tarjeta mostró "No se pudo calcular el tiempo de llegada" con el botón **Reintentar** y la app no se cerró. Al desactivar el modo avión y presionar Reintentar volvió a calcularse. | Cumple | evidencias/12_falla_api_ruta.png |
 | Chat | Esc 1: Mensajes en tiempo real | Con el chat del supervisor abierto, el conductor envió "Hola supervisor, ya salí del patio del concesionario." y el mensaje apareció sin recargar (Supabase Realtime). El supervisor respondió desde la app. Con un solo emulador, el mensaje del conductor se insertó en `mensajes` como lo hace la app. | Cumple | evidencias/10_chat_tiempo_real.png, evidencias/14_chat_historial_conductor.png |
 | Chat | Esc 2: Historial y mensajes del sistema | Al abrir el chat se cargaron los mensajes guardados en orden cronológico. El mensaje del sistema se distingue: centrado, fondo ámbar, ícono de alerta y etiqueta "SISTEMA". Los mensajes de las personas aparecen como burbujas con "Conductor" o "Supervisor". | Cumple | evidencias/10_chat_tiempo_real.png, evidencias/14_chat_historial_conductor.png |
+
+## Actualización de diseño (posterior a la verificación)
+
+Después de verificar los escenarios se cambió solo el diseño: tema, tarjetas y animaciones Lottie decorativas de LottieFiles en el inicio, en el permiso negado, en la carga de la ruta, en el aviso al supervisor y en el chat vacío. No cambió ningún texto, botón ni lógica de los escenarios. Las 15 pruebas automáticas siguen pasando, y en el emulador se comprobó de nuevo:
+
+- con el APK nuevo, dos "Simular frenazo" en menos de un minuto generan el `frenazo` y la `conduccion_brusca` (eventos 11–13);
+- el supervisor recibe el aviso.
+
+Las capturas de arriba corresponden a la verificación original. Las del diseño actual están en `evidencias/diseno/`.
