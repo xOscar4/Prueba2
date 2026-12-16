@@ -8,4 +8,7 @@ abstract class UbicacionRepository {
 
   /// Posición actual del teléfono, o null si no se pudo obtener.
   Future<Posicion?> posicionActual();
+
+  /// Última posición conocida, sin esperar al GPS (o null).
+  Future<Posicion?> ultimaConocida();
 }

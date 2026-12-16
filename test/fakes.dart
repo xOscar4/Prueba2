@@ -48,6 +48,9 @@ class FakeUbicacion implements UbicacionRepository {
   @override
   Future<Posicion?> posicionActual() async =>
       permiso == EstadoPermisoUbicacion.concedido ? posicion : null;
+
+  @override
+  Future<Posicion?> ultimaConocida() => posicionActual();
 }
 
 class FakePosiciones implements PosicionesRepository {

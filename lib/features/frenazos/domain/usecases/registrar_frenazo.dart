@@ -27,7 +27,9 @@ class RegistrarFrenazo {
 
   Future<ResultadoFrenazo> call(Frenazo frenazo) async {
     final anterior = await _eventos.ultimoFrenazo();
-    final posicion = await _ubicacion.posicionActual();
+    // Posición inmediata (la última enviada); si no hay, se pide al GPS.
+    final posicion =
+        await _ubicacion.ultimaConocida() ?? await _ubicacion.posicionActual();
     await _eventos.guardarFrenazo(frenazo, posicion);
 
     final esBrusca =

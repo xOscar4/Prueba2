@@ -4,6 +4,19 @@ import '../domain/entities/posicion.dart';
 import '../domain/repositories/ubicacion_repository.dart';
 
 class GeolocatorUbicacionRepository implements UbicacionRepository {
+  Posicion? _ultima;
+
+  @override
+  Future<Posicion?> ultimaConocida() async {
+    if (_ultima != null) return _ultima;
+    try {
+      final p = await Geolocator.getLastKnownPosition();
+      return p == null ? null : _aPosicion(p);
+    } catch (_) {
+      return null;
+    }
+  }
+
   @override
   Future<EstadoPermisoUbicacion> solicitarPermiso() async {
     var permiso = await Geolocator.checkPermission();
@@ -40,7 +53,7 @@ class GeolocatorUbicacionRepository implements UbicacionRepository {
     }
   }
 
-  Posicion _aPosicion(Position p) => Posicion(
+  Posicion _aPosicion(Position p) => _ultima = Posicion(
     latitud: p.latitude,
     longitud: p.longitude,
     instante: DateTime.now(),

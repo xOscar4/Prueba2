@@ -268,13 +268,15 @@ class _TarjetaFrenazo extends StatelessWidget {
       texto = 'Sin frenazos detectados.';
     } else {
       final hora = formatoHora(e.frenazo.instante);
-      texto = switch (e.resultado) {
-        ResultadoFrenazo.aislado => '$hora · frenazo registrado.',
-        ResultadoFrenazo.conduccionBrusca =>
-          '$hora · segundo frenazo en menos de un minuto: '
-              'se avisó al supervisor.',
-        null => '$hora · no se pudo guardar el frenazo.',
-      };
+      texto = e.guardando
+          ? '$hora · frenazo detectado, guardando…'
+          : switch (e.resultado) {
+              ResultadoFrenazo.aislado => '$hora · frenazo registrado.',
+              ResultadoFrenazo.conduccionBrusca =>
+                '$hora · segundo frenazo en menos de un minuto: '
+                    'se avisó al supervisor.',
+              null => '$hora · no se pudo guardar el frenazo.',
+            };
     }
     return Card(
       child: Padding(

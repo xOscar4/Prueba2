@@ -12,9 +12,10 @@ import '../../ubicacion/domain/usecases/enviar_posicion.dart';
 import '../../ubicacion/domain/usecases/solicitar_permiso_ubicacion.dart';
 
 class EventoFrenazo {
-  const EventoFrenazo(this.frenazo, this.resultado);
+  const EventoFrenazo(this.frenazo, this.resultado, {this.guardando = false});
   final Frenazo frenazo;
   final ResultadoFrenazo? resultado; // null = no se pudo guardar
+  final bool guardando;
 }
 
 class ConductorController extends ChangeNotifier {
@@ -48,9 +49,11 @@ class ConductorController extends ChangeNotifier {
   bool get enviandoPosiciones => _temporizador != null;
 
   Future<void> iniciar() async {
-    _frenazos = _detectar().listen(
-      (f) => _cola = _cola.then((_) => _registrarFrenazo(f)),
-    );
+    _frenazos = _detectar().listen((f) {
+      ultimoFrenazo = EventoFrenazo(f, null, guardando: true);
+      notifyListeners();
+      _cola = _cola.then((_) => _registrarFrenazo(f));
+    });
     final estado = await _solicitarPermiso();
     if (_detenido) return;
     estadoPermiso = estado;
@@ -78,7 +81,8 @@ class ConductorController extends ChangeNotifier {
     ResultadoFrenazo? resultado;
     try {
       resultado = await _registrar(frenazo);
-    } catch (_) {
+    } catch (e) {
+      debugPrint('No se pudo guardar el frenazo: $e');
       resultado = null;
     }
     if (_detenido) return;
